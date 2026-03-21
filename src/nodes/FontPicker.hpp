@@ -2,15 +2,15 @@
 
 class FontPickerPopup : public geode::Popup {
 protected:
-    bool init(std::string const& font, std::function<void(std::string const&)> const& callback);
+    bool init(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback);
     void nextFont(CCObject*);
     void prevFont(CCObject*);
     void updateFont() const;
 
 public:
-    static FontPickerPopup* create(std::string const& font, std::function<void(std::string const&)> const& callback);
-    static size_t getFontIndex(std::string const& fontFile);
-    static std::string lookupFont(std::string const& fontFile);
+    static FontPickerPopup* create(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback);
+    static size_t getFontIndex(std::string_view fontFile);
+    static geode::ZStringView lookupFont(std::string_view fontFile);
 
 private:
     size_t m_fontIndex{};
@@ -21,15 +21,15 @@ private:
 
 class FontPicker : public CCMenuItemSpriteExtra {
 protected:
-    bool init(std::string const& font, std::function<void(std::string const&)> const& callback);
+    bool init(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback);
     void onPickFont(CCObject*);
 
 public:
-    static FontPicker* create(std::string const& font, std::function<void(std::string const&)> const& callback);
-    void setFont(std::string const& font);
+    static FontPicker* create(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback);
+    void setFont(geode::ZStringView font);
 
 protected:
     cocos2d::CCLabelBMFont* m_fontLabel{};
-    std::string m_font{};
-    std::function<void(std::string const&)> m_callback{};
+    geode::ZStringView m_font{};
+    geode::Function<void(geode::ZStringView)> m_callback{};
 };

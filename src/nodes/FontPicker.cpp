@@ -45,9 +45,9 @@ void FontPickerPopup::updateFont() const {
     m_fontLabel->limitLabelWidth(150.f, 1.f, 0.1f);
 }
 
-FontPickerPopup* FontPickerPopup::create(std::string const& font, std::function<void(std::string const&)> const& callback) {
+FontPickerPopup* FontPickerPopup::create(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback) {
     auto ret = new FontPickerPopup;
-    if (ret->init(font, callback)) {
+    if (ret->init(font, std::move(callback))) {
         ret->autorelease();
         return ret;
     }
@@ -55,7 +55,7 @@ FontPickerPopup* FontPickerPopup::create(std::string const& font, std::function<
     return nullptr;
 }
 
-size_t FontPickerPopup::getFontIndex(std::string const &fontFile) {
+size_t FontPickerPopup::getFontIndex(std::string_view fontFile) {
     auto index = std::ranges::find(FontFiles, fontFile) - FontFiles.begin();
     if (index == FontFiles.size()) {
         return 0;
@@ -63,7 +63,7 @@ size_t FontPickerPopup::getFontIndex(std::string const &fontFile) {
     return index;
 }
 
-std::string FontPickerPopup::lookupFont(std::string const &fontFile) {
+geode::ZStringView FontPickerPopup::lookupFont(std::string_view fontFile) {
     auto index = std::ranges::find(FontFiles, fontFile) - FontFiles.begin();
     if (index == FontFiles.size()) {
         return FontNames[0];
@@ -71,8 +71,7 @@ std::string FontPickerPopup::lookupFont(std::string const &fontFile) {
     return FontNames[index];
 }
 
-bool FontPickerPopup::init(std::string const &font, std::function<void(std::string const &)> const &callback) {
-
+bool FontPickerPopup::init(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback) {
     if (!Popup::init(300.f, 200.f)) return false;
 
     this->setTitle("Select a font");
@@ -104,7 +103,7 @@ bool FontPickerPopup::init(std::string const &font, std::function<void(std::stri
     auto okButton = geode::cocos::CCMenuItemExt::createSpriteExtra(
         ButtonSprite::create(
             "OK", 30.f, true, "bigFont.fnt", "GJ_button_01.png", 24.f, 0.5
-        ), [this, callback](auto c) {
+        ), [this, callback = std::move(callback)](auto c) mutable {
             callback(FontFiles[m_fontIndex]);
             this->onClose(c);
         }
@@ -125,7 +124,7 @@ void FontPickerPopup::prevFont(CCObject*) {
     updateFont();
 }
 
-bool FontPicker::init(std::string const &font, std::function<void(std::string const &)> const &callback) {
+bool FontPicker::init(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback) {
     auto spr = ButtonSprite::create("A", 10.f, true, font.c_str(), "GJ_button_05.png", 24.f, 0.4);
     if (!spr) return false;
 
@@ -134,7 +133,7 @@ bool FontPicker::init(std::string const &font, std::function<void(std::string co
     m_fontLabel->limitLabelWidth(10.f, 2.f, 0.1f);
 
     m_font = font;
-    m_callback = callback;
+    m_callback = std::move(callback);
 
     if (!CCMenuItemSpriteExtra::init(spr, nullptr, this, menu_selector(FontPicker::onPickFont)))
         return false;
@@ -143,15 +142,15 @@ bool FontPicker::init(std::string const &font, std::function<void(std::string co
 }
 
 void FontPicker::onPickFont(CCObject*) {
-    FontPickerPopup::create(m_font, [this](std::string const& newFont) {
+    FontPickerPopup::create(m_font, [this](geode::ZStringView newFont) mutable {
         m_callback(newFont);
         this->setFont(newFont);
     })->show();
 }
 
-FontPicker* FontPicker::create(std::string const& font, std::function<void(std::string const&)> const& callback) {
+FontPicker* FontPicker::create(geode::ZStringView font, geode::Function<void(geode::ZStringView)> callback) {
     auto ret = new FontPicker;
-    if (ret->init(font, callback)) {
+    if (ret->init(font, std::move(callback))) {
         ret->autorelease();
         return ret;
     }
@@ -159,7 +158,7 @@ FontPicker* FontPicker::create(std::string const& font, std::function<void(std::
     return nullptr;
 }
 
-void FontPicker::setFont(std::string const &font) {
+void FontPicker::setFont(geode::ZStringView font) {
     geode::log::debug("FontPicker::setFont: {}", font);
     m_font = font;
     if (!m_fontLabel) {

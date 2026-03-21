@@ -13,4 +13,5 @@ struct GoIndicatorPlayLayer final : geode::Modify<GoIndicatorPlayLayer, PlayLaye
 
     void recreateIndicators();
     $override void setupHasCompleted();
+    $override void resetLevel() override;
 };

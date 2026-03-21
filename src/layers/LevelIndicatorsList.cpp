@@ -14,15 +14,14 @@ std::string unescapeNewlines(std::string const& text) {
     return geode::utils::string::replace(text, "\\n", "\n");
 }
 
-bool LevelIndicatorsList::init(std::string const &id) {
-
+bool LevelIndicatorsList::init(std::string id) {
     if (!Popup::init(420.f, 260.f)) return false;
 
     this->setTitle("Progress Indicators");
     m_title->setPositionX(170.f);
 
-    m_levelId = id;
     m_indicators = IndicatorData::getIndicators(id);
+    m_levelId = std::move(id);
 
     m_scrollLayer = geode::ScrollLayer::create({0.f, 0.f, 320.f, 215.f});
     m_scrollLayer->setAnchorPoint({ 0, 0.5f });
@@ -30,7 +29,7 @@ bool LevelIndicatorsList::init(std::string const &id) {
     m_scrollLayer->setZOrder(2);
     m_mainLayer->addChildAtPosition(m_scrollLayer, geode::Anchor::BottomLeft, {10.f, 10.f});
 
-    auto scrollBg = cocos2d::extension::CCScale9Sprite::create("square02b_001.png");
+    auto scrollBg = geode::NineSlice::create("square02b_001.png");
     scrollBg->setAnchorPoint({ 0, 0 });
     scrollBg->setColor({ 0, 0, 0 });
     scrollBg->setOpacity(128);
@@ -61,14 +60,18 @@ bool LevelIndicatorsList::init(std::string const &id) {
     sidebarMenu->setAnchorPoint({0, 0});
     sidebarMenu->setID("sidebar-menu"_spr);
 
-    auto addIndicatorButton = geode::cocos::CCMenuItemExt::createSpriteExtra(ButtonSprite::create(
-        "Add", 60.f, true, "bigFont.fnt", "GJ_button_01.png", 24.f, 0.5
-        ), [this](auto) {
-        int index = static_cast<int>(m_indicators.size());
-        m_indicators.push_back(IndicatorData { 50.0, "Go!", "bigFont.fnt", { 255, 255, 255, 255 }, true });
-        geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, index), 20.0);
-        this->refreshList();
-    });
+    auto addIndicatorButton = geode::cocos::CCMenuItemExt::createSpriteExtra(
+        ButtonSprite::create(
+        "Add", 60.f, true, "bigFont.fnt",
+        "GJ_button_01.png", 24.f, 0.5
+        ),
+        [this](auto) {
+            int index = static_cast<int>(m_indicators.size());
+            m_indicators.push_back(IndicatorData { 50.0, "Go!", "bigFont.fnt", { 255, 255, 255, 255 }, true });
+            geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, index), 20.0);
+            this->refreshList();
+        }
+    );
     sidebarMenu->addChild(addIndicatorButton);
 
     auto maxWidthLabel = cocos2d::CCLabelBMFont::create("Universal\nScale", "bigFont.fnt");
@@ -87,18 +90,11 @@ bool LevelIndicatorsList::init(std::string const &id) {
         for (int i = 0; i <= m_indicators.size(); i++) {
             geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, i), clamped);
         }
+
         // update all individual inputs
-        auto children = m_scrollLayer->m_contentLayer->getChildren();
-        for (int i = 0; i < children->count(); i++) {
-            if (auto cell = geode::cast::typeinfo_cast<cocos2d::CCMenu*>(static_cast<CCNode*>(children->objectAtIndex(i)))) {
-                auto cellChildren = cell->getChildren();
-                for (int j = 0; j < cellChildren->count(); j++) {
-                    if (auto scaleInput = geode::cast::typeinfo_cast<geode::TextInput*>(static_cast<CCNode*>(cellChildren->objectAtIndex(j)))) {
-                        if (scaleInput->getID() == "scale-input"_spr) {
-                            scaleInput->setString(fmt::format("{:.2f}", clamped));
-                        }
-                    }
-                }
+        for (auto cell : m_indicatorCells) {
+            if (auto scaleInput = static_cast<geode::TextInput*>(cell->getChildByID("scale-input"_spr))) {
+                scaleInput->setString(fmt::format("{:.2f}", clamped));
             }
         }
     });
@@ -122,14 +118,14 @@ bool LevelIndicatorsList::init(std::string const &id) {
     return true;
 }
 
-cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData& data, int index) {
+cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& data, int index) {
     auto cell = cocos2d::CCMenu::create();
     cell->setContentSize({320.f, 40.f});
     cell->setAnchorPoint({0, 0});
     cell->setID(fmt::format("indicator-cell-{}", index));
 
     // add background
-    auto bg = cocos2d::extension::CCScale9Sprite::create("GJ_square02.png");
+    auto bg = geode::NineSlice::create("GJ_square02.png");
     bg->setContentSize({310.f, 40.f});
     bg->setAnchorPoint({1, 1});
     bg->setPosition({-5.f, 0.f});
@@ -143,6 +139,28 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData& data, i
     });
     deleteButton->setID("delete-button"_spr);
     cell->addChildAtPosition(deleteButton, geode::Anchor::Left, {20.f, 0});
+
+    // best percentage mode toggle
+    auto percentageModeSprite = geode::EditorButtonSprite::createWithSpriteFrameName(
+        "rankIcon_top10_001.png", 1.f,
+        geode::EditorBaseColor::Gray,
+        geode::EditorBaseSize::Normal
+    );
+    percentageModeSprite->setScale(0.5f);
+    auto percentageModeButton = geode::cocos::CCMenuItemExt::createSpriteExtra(
+        percentageModeSprite,
+        [this, index](auto) {
+            if (m_indicators[index].isBestMode()) {
+                m_indicators[index].percentage = 50.0;
+            } else {
+                m_indicators[index].enableBestMode();
+            }
+
+            this->refreshList();
+        }
+    );
+    percentageModeButton->setID("percentage-mode-button"_spr);
+    cell->addChildAtPosition(percentageModeButton, geode::Anchor::TopLeft, {42.f, -14.f});
 
     // percentage slider
     auto percentageSlider = FloatSlider::create(0.0, 100.0, data.percentage, [this, index](auto value) {
@@ -190,7 +208,7 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData& data, i
     scaleInput->setString(fmt::format("{:.2f}", geode::Mod::get()->getSavedValue<double>(fmt::format("indicator-width-{}-{}", m_levelId, index)), 20));
     scaleInput->setID("scale-input"_spr);
     cell->addChildAtPosition(scaleInput, geode::Anchor::BottomLeft, {245.f, 16.f});
-   
+
     // font picker
     FontPicker* fontPickerBtn = FontPicker::create(m_indicators[index].font, [this, index](auto font) {
         m_indicators[index].font = font;
@@ -209,11 +227,19 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData& data, i
 }
 
 void LevelIndicatorsList::refreshList() {
+    m_indicatorCells.clear();
+
     auto layer = m_scrollLayer->m_contentLayer;
     layer->removeAllChildrenWithCleanup(true);
 
+    // add padding
+    auto pad = CCNode::create();
+    pad->setContentSize({ 1.f, 2.f });
+    layer->addChild(pad);
+
     for (int i = 0; i < m_indicators.size(); i++) {
         auto cell = createIndicatorCell(m_indicators[i], i);
+        m_indicatorCells.push_back(cell);
         layer->addChild(cell);
     }
 
@@ -230,9 +256,9 @@ void LevelIndicatorsList::refreshList() {
     m_scrollLayer->scrollToTop();
 }
 
-LevelIndicatorsList * LevelIndicatorsList::create(std::string const &id) {
+LevelIndicatorsList * LevelIndicatorsList::create(std::string id) {
     auto ret = new LevelIndicatorsList;
-    if (ret->init(id)) {
+    if (ret->init(std::move(id))) {
         ret->autorelease();
         return ret;
     }

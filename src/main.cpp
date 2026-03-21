@@ -8,7 +8,13 @@
 IndicatorNode* GoIndicatorPlayLayer::addIndicator(IndicatorData const &data, float width) const {
     auto indicator = IndicatorNode::create(data, width);
     indicator->setID(fmt::format("indicator-{:.2f}"_spr, width));
-    auto progress = static_cast<float>(m_progressBar->getContentSize().width * data.percentage / 100.0);
+
+    double percentage = data.percentage;
+    if (data.isBestMode()) {
+        percentage = m_level->m_normalPercent.value();
+    }
+
+    auto progress = static_cast<float>(m_progressBar->getContentSize().width * percentage / 100.0);
     m_progressBar->addChildAtPosition(indicator, geode::Anchor::Left, { progress, 0 });
     return indicator;
 }
@@ -43,6 +49,12 @@ void GoIndicatorPlayLayer::recreateIndicators() {
 
 void GoIndicatorPlayLayer::setupHasCompleted() {
     PlayLayer::setupHasCompleted();
+    if (m_level->isPlatformer()) return;
+    this->recreateIndicators();
+}
+
+void GoIndicatorPlayLayer::resetLevel() {
+    PlayLayer::resetLevel();
     if (m_level->isPlatformer()) return;
     this->recreateIndicators();
 }

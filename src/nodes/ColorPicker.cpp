@@ -1,11 +1,11 @@
 #include "ColorPicker.hpp"
 
-bool ColorPicker::init(cocos2d::ccColor4B const &value, std::function<void(cocos2d::ccColor4B const &)> const &callback) {
+bool ColorPicker::init(cocos2d::ccColor4B const &value, geode::Function<void(cocos2d::ccColor4B const&)> callback) {
     m_colorSprite = cocos2d::CCSprite::createWithSpriteFrameName("GJ_colorBtn_001.png");
     if (!m_colorSprite) return false;
 
     m_color = value;
-    m_callback = callback;
+    m_callback = std::move(callback);
 
     m_colorSprite->setColor({ value.r, value.g, value.b });
     m_colorSprite->setScale(0.5f);
@@ -31,9 +31,9 @@ void ColorPicker::onPickColor(CCObject*) {
     picker->show();
 }
 
-ColorPicker* ColorPicker::create(cocos2d::ccColor4B const &value, std::function<void(cocos2d::ccColor4B const &)> const &callback) {
+ColorPicker* ColorPicker::create(cocos2d::ccColor4B const &value, geode::Function<void(cocos2d::ccColor4B const&)> callback) {
     auto ret = new ColorPicker;
-    if (ret->init(value, callback)) {
+    if (ret->init(value, std::move(callback))) {
         ret->autorelease();
         return ret;
     }

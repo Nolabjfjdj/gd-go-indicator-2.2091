@@ -1,6 +1,8 @@
 # 1.3.0
-- Bump Geode version to 5.0.1
-- Added individual scale option (thanks @glowrock)
+- Ported to Geometry Dash 2.2081
+- Added individual label scale option (thanks @glowrock)
+- Added "Best %" mode to track the best percentage of the current level
+- Minor performance improvements
 
 # 1.2.1
 - Bump Geode version to 4.7.0

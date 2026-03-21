@@ -26,6 +26,14 @@ struct IndicatorData {
     static void setIndicatorsEnabled(std::string_view key, bool enabled) {
         geode::Mod::get()->setSavedValue(fmt::format("enabled-{}", key), enabled);
     }
+
+    bool isBestMode() const {
+        return percentage == std::numeric_limits<double>::infinity();
+    }
+
+    void enableBestMode() {
+        percentage = std::numeric_limits<double>::infinity();
+    }
 };
 
 template <class T>

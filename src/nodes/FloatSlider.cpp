@@ -27,7 +27,11 @@ bool FloatSlider::init(double min, double max, double value, std::function<void(
         m_slider->setValue(static_cast<float>(toPercentage(clamped)));
         m_callback(clamped);
     });
-    m_input->setString(fmt::format("{:.2f}", value));
+    if (value == std::numeric_limits<double>::infinity()) {
+        m_input->setString("Best %");
+    } else {
+        m_input->setString(fmt::format("{:.2f}", value));
+    }
     m_input->setPosition({42.f, 15.5f});
     m_input->setScale(0.5);
     this->addChild(m_input);
@@ -41,6 +45,8 @@ double FloatSlider::toValue(double percentage) const {
 }
 
 double FloatSlider::toPercentage(double value) const {
+    if (value == std::numeric_limits<double>::infinity()) return 1.0;
+
     auto range = m_max - m_min;
     return (value - m_min) / range;
 }
