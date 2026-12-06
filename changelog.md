@@ -1,6 +1,7 @@
 # 1.3.1
 - Ported to Geometry Dash 2.2091
 - Updated the minimum Geode version to 6.1.0
+- Updated the dependency header path for Geode v6
 - Updated the multi-platform build workflow to use the SDK version declared in mod.json
 
 # 1.3.0
