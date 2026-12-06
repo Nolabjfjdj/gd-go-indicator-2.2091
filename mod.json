@@ -9,11 +9,11 @@
 	"id": "prevter.go-indicator",
 	"name": "Go! Indicator",
 	"version": "v1.3.1",
-	"developer": "prevter",
+	"developer": "prevter & MRBanane415",
 	"description": "Add custom markers to your progress bar",
 	"tags": ["interface", "customization"],
 	"links": {
-		"source": "https://github.com/prevter/gd-go-indicator",
+		"source": "https://github.com/Nolabjfjdj/gd-go-indicator-2.2091",
 		"community": "https://discord.gg/HaHn7RSJ4Q"
 	},
 	"resources": {
