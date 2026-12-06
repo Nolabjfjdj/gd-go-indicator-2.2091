@@ -27,7 +27,7 @@ bool LevelIndicatorsList::init(std::string id) {
     m_scrollLayer->setAnchorPoint({ 0, 0.5f });
     m_scrollLayer->setID("scroll-layer"_spr);
     m_scrollLayer->setZOrder(2);
-    m_mainLayer->addChildAtPosition(m_scrollLayer, geode::Anchor::BottomLeft, {10.f, 10.f});
+    m_mainLayer->addChildAtPosition(m_scrollLayer, geode::Anchor::BottomLeft, {10.f, 18.f});
 
     auto scrollBg = geode::NineSlice::create("square02b_001.png");
     scrollBg->setAnchorPoint({ 0, 0 });
@@ -35,7 +35,7 @@ bool LevelIndicatorsList::init(std::string id) {
     scrollBg->setOpacity(128);
     scrollBg->setContentSize({ 320.f, 215.f });
     scrollBg->setID("content-bg"_spr);
-    m_mainLayer->addChildAtPosition(scrollBg, geode::Anchor::BottomLeft, {10.f, 10.f});
+    m_mainLayer->addChildAtPosition(scrollBg, geode::Anchor::BottomLeft, {10.f, 18.f});
 
     auto togglerMenu = cocos2d::CCMenu::create();
     togglerMenu->setContentSize(m_size);
@@ -91,7 +91,6 @@ bool LevelIndicatorsList::init(std::string id) {
             geode::Mod::get()->setSavedValue(fmt::format("indicator-width-{}-{}", m_levelId, i), clamped);
         }
 
-        // update all individual inputs
         for (auto cell : m_indicatorCells) {
             if (auto scaleInput = static_cast<geode::TextInput*>(cell->getChildByID("scale-input"_spr))) {
                 scaleInput->setString(fmt::format("{:.2f}", clamped));
@@ -124,7 +123,6 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     cell->setAnchorPoint({0, 0});
     cell->setID(fmt::format("indicator-cell-{}", index));
 
-    // add background
     auto bg = geode::NineSlice::create("GJ_square02.png");
     bg->setContentSize({310.f, 40.f});
     bg->setAnchorPoint({1, 1});
@@ -132,7 +130,6 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     bg->setID("background"_spr);
     cell->addChild(bg);
 
-    // delete button
     auto deleteButton = geode::cocos::CCMenuItemExt::createSpriteExtraWithFrameName("GJ_deleteIcon_001.png", 0.6f, [this, index](auto) {
         m_indicators.erase(m_indicators.begin() + index);
         this->refreshList();
@@ -140,7 +137,6 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     deleteButton->setID("delete-button"_spr);
     cell->addChildAtPosition(deleteButton, geode::Anchor::Left, {20.f, 0});
 
-    // best percentage mode toggle
     auto percentageModeSprite = geode::EditorButtonSprite::createWithSpriteFrameName(
         "rankIcon_top10_001.png", 1.f,
         geode::EditorBaseColor::Gray,
@@ -162,14 +158,12 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     percentageModeButton->setID("percentage-mode-button"_spr);
     cell->addChildAtPosition(percentageModeButton, geode::Anchor::TopLeft, {42.f, -14.f});
 
-    // percentage slider
     auto percentageSlider = FloatSlider::create(0.0, 100.0, data.percentage, [this, index](auto value) {
         m_indicators[index].percentage = value;
     });
     percentageSlider->setID("percentage-slider"_spr);
     cell->addChildAtPosition(percentageSlider, geode::Anchor::BottomLeft, {35.f, 10.f});
 
-    // toggle button
     auto toggleButton = geode::cocos::CCMenuItemExt::createTogglerWithStandardSprites(0.5f, [this, index](auto) {
         m_indicators[index].enabled = !m_indicators[index].enabled;
     });
@@ -177,9 +171,8 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     toggleButton->setID("toggle-button"_spr);
     cell->addChildAtPosition(toggleButton, geode::Anchor::BottomLeft, {135.f, 20.f});
 
-    // label input
     auto labelInput = geode::TextInput::create(120.f, "Go!", "chatFont.fnt");
-    labelInput->setFilter("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{};:'\",.<>/?\\|`~ ");
+    labelInput->setFilter("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+[]{};:'\",.<>/?\\|\x60~ ");
     labelInput->setCallback([this, index](std::string const& text) {
         m_indicators[index].label = unescapeNewlines(text);
     });
@@ -188,13 +181,11 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     labelInput->setID("label-input"_spr);
     cell->addChildAtPosition(labelInput, geode::Anchor::BottomLeft, {187.5f, 20.f});
 
-    // individual scale label
     auto scaleLabel = cocos2d::CCLabelBMFont::create("Scale", "bigFont.fnt");
     scaleLabel->setScale(0.3f);
     scaleLabel->setID("scale-label"_spr);
     cell->addChildAtPosition(scaleLabel, geode::Anchor::BottomLeft, {245.f, 29.f});
 
-    // individual scale input
     auto scaleInput = geode::TextInput::create(65.f, "20", "bigFont.fnt");
     scaleInput->setFilter("0123456789.");
     scaleInput->setScale(0.5f);
@@ -209,14 +200,12 @@ cocos2d::CCMenu* LevelIndicatorsList::createIndicatorCell(IndicatorData const& d
     scaleInput->setID("scale-input"_spr);
     cell->addChildAtPosition(scaleInput, geode::Anchor::BottomLeft, {245.f, 16.f});
 
-    // font picker
     FontPicker* fontPickerBtn = FontPicker::create(m_indicators[index].font, [this, index](auto font) {
         m_indicators[index].font = font;
     });
     fontPickerBtn->setID("font-picker-button"_spr);
     cell->addChildAtPosition(fontPickerBtn, geode::Anchor::BottomLeft, {275.f, 20.f});
 
-    // color picker
     auto colorPickerBtn = ColorPicker::create(data.color, [this, index](auto color) {
         m_indicators[index].color = color;
     });
@@ -232,7 +221,6 @@ void LevelIndicatorsList::refreshList() {
     auto layer = m_scrollLayer->m_contentLayer;
     layer->removeAllChildrenWithCleanup(true);
 
-    // add padding
     auto pad = CCNode::create();
     pad->setContentSize({ 1.f, 2.f });
     layer->addChild(pad);
@@ -243,7 +231,7 @@ void LevelIndicatorsList::refreshList() {
         layer->addChild(cell);
     }
 
-    auto height = std::max(42.f * static_cast<float>(m_indicators.size()), 215.f);
+    auto height = std::max(42.f * static_cast<float>(m_indicators.size()) + 2.f, 215.f);
     layer->setLayout(
         geode::ColumnLayout::create()
             ->setAxisReverse(true)
