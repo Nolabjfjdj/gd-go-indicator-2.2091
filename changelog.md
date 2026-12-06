@@ -1,3 +1,7 @@
+# 1.3.2
+- Fixed the progress indicators list position and scrolling area
+- Corrected the list content height so indicator rows stay inside the scrollable area
+
 # 1.3.1
 - Ported to Geometry Dash 2.2091
 - Updated the minimum Geode version to 6.1.0
