@@ -71,12 +71,33 @@ struct GoIndicatorPauseLayer final : geode::Modify<GoIndicatorPauseLayer, PauseL
         auto pl = PlayLayer::get();
         if (!pl || pl->m_level->isPlatformer()) return;
 
-        auto menu = this->getChildByID("right-button-menu");
+        auto mainLayer = this->getChildByID("main-layer");
+        if (!mainLayer) {
+            log::warn("Go! Indicator: Could not find the pause menu main layer.");
+            return;
+        }
+
+        auto menu = mainLayer->getChildByID("right-button-menu");
+        if (!menu) {
+            log::warn("Go! Indicator: Could not find the pause menu right button menu.");
+            return;
+        }
+
         auto btnSprite = geode::CircleButtonSprite::createWithSprite("button-icon.png"_spr, 1.f,
             geode::CircleBaseColor::Green, geode::CircleBaseSize::Tiny
         );
-        btnSprite->setScale(1.2f); // there is no CircleBaseSize for pause buttons :broken_heart:
+        if (!btnSprite) {
+            log::warn("Go! Indicator: Could not create the pause menu button sprite.");
+            return;
+        }
+
+        btnSprite->setScale(1.2f);
         auto btn = CCMenuItemSpriteExtra::create(btnSprite, this, menu_selector(GoIndicatorPauseLayer::onAddIndicator));
+        if (!btn) {
+            log::warn("Go! Indicator: Could not create the pause menu button.");
+            return;
+        }
+
         btn->setID("indicators-list"_spr);
         menu->addChild(btn);
         menu->updateLayout();
