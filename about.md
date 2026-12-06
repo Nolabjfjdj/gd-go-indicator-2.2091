@@ -1,4 +1,4 @@
-# Go! Indicators
+# Go! Indicators Fixed by MRBanane415
 
 This mod allows you to add custom indicators to your progress bar.
 You can set percentage, color and text for each indicator.
