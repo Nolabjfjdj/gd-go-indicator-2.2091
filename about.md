@@ -9,7 +9,7 @@ You can use `\n` to add newlines in the text.
 
 ## Help
 If you have any questions, feel free to contact me on discord: `@prevter`,
-or create an issue on the [GitHub page](https://github.com/prevter/gd-go-indicator).
+or create an issue on the [GitHub page](https://github.com/prevter/gd-go-indicator) and [the fixed GitHub too](https://github.com/Nolabjfjdj/gd-go-indicator-2.2091).
 
 ## Credits
 Idea by 7hat3eird0ne (Inspired by JonathanGD streams)
